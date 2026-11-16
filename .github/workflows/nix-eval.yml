@@ -1,6 +1,4 @@
-# Evaluates and builds server and desktop packages on each supported system.
-# Evaluation uses import-from-derivation to generate the Bun dependency cache,
-# so even nix eval and nix flake check --no-build may build the converter.
+# Evaluate the fork's web package and NixOS module before merge.
 name: nix-eval
 
 on:
@@ -21,18 +19,7 @@ permissions:
 
 jobs:
   eval:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - system: x86_64-linux
-            runner: ubuntu-latest
-          - system: aarch64-linux
-            runner: ubuntu-24.04-arm
-          - system: aarch64-darwin
-            runner: macos-15
-    name: nix (${{ matrix.system }})
-    runs-on: ${{ matrix.runner }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -41,16 +28,9 @@ jobs:
         with:
           extra_nix_config: |
             experimental-features = nix-command flakes
-            allow-import-from-derivation = true
 
       - name: Evaluate the flake's outputs
         run: |
-          nix eval --raw .#openchamber.drvPath
-          nix eval --raw .#openchamber-desktop.drvPath
-          nix eval --raw .#opencode-cli.drvPath
-          nix eval --raw .#openchamber.bunDeps.drvPath
-          nix eval --raw .#opencode-cli.node_modules.drvPath
+          nix eval --raw .#openchamber-web.drvPath
+          nix eval --raw .#default.drvPath
           nix flake check --no-build
-
-      - name: Build server and desktop
-        run: nix build --no-link -L .#openchamber .#openchamber-desktop

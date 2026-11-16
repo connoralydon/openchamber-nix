@@ -149,7 +149,10 @@ function getInstalledBunVersion() {
 }
 
 // external: #6322 Bun before the PTY fix cannot back a terminal, so the server runs on Node there.
-function getServerRuntimeBinary() {
+function getServerRuntimeBinary(env: NodeJS.ProcessEnv = process.env) {
+  if (env.OPENCHAMBER_SERVER_RUNTIME === 'node') {
+    return globalThis.Bun === undefined ? process.execPath : searchPathFor('node') ?? 'node';
+  }
   if (bunVersionRunsBunPty(getInstalledBunVersion())) return BUN_BIN;
   const bun = globalThis.Bun;
   if (bun === undefined || bunVersionRunsBunPty(bun.version)) return process.execPath;
@@ -482,6 +485,7 @@ export {
   maskToken,
   findClosestMatch,
   generateCompletionScript,
+  getServerRuntimeBinary,
   TunnelCliError,
   EXIT_CODE,
   warnIfUnsafeFilePermissions,

@@ -39,6 +39,7 @@ import {
   ensureTunnelProfilesMigrated,
   EXIT_CODE,
   generateUiPassword,
+  getServerRuntimeBinary,
   getInstanceFilePath,
   getPidFilePath,
   isOpenchamberCmdline,
@@ -196,6 +197,11 @@ function spawnOpenChamberLikeHungServer(port) {
 }
 
 describe('cli args', () => {
+  it('allows packaged distributions to force the Node server runtime', () => {
+    expect(path.basename(getServerRuntimeBinary({ OPENCHAMBER_SERVER_RUNTIME: 'node' })))
+      .toBe(process.platform === 'win32' ? 'node.exe' : 'node');
+  });
+
   it('loads fallback tunnel provider capabilities for CLI startup', () => {
     expect(DEFAULT_TUNNEL_PROVIDER_CAPABILITIES.map((provider) => provider.provider)).toEqual([
       TUNNEL_PROVIDER_CLOUDFLARE,

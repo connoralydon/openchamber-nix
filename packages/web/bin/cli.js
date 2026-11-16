@@ -17,6 +17,6 @@ export const {
   discoverOpenChamberInstanceOnPort, discoverLifecycleInstances,
   discoverUnconfirmedRegistryInstanceOnPort, ensureTunnelProfilesMigrated,
   resolveToken, redactProfileForOutput, redactProfilesForOutput, maskToken,
-  findClosestMatch, generateCompletionScript, TunnelCliError, EXIT_CODE,
+  findClosestMatch, generateCompletionScript, getServerRuntimeBinary, TunnelCliError, EXIT_CODE,
   warnIfUnsafeFilePermissions,
 } = runtime;

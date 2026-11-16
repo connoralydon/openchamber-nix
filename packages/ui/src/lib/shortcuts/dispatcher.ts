@@ -89,6 +89,14 @@ export class ShortcutDispatcher {
     return false;
   }
 
+  dispatchBeforeInput(actionId: ShortcutActionId, event: KeyboardEvent): boolean {
+    if (event.repeat || isIMECompositionEvent(event) || this.hasActivePrefix() || this.options.registry.isSuspended()) {
+      return false;
+    }
+    if (!eventMatchesShortcut(event, this.options.getBinding(actionId))) return false;
+    return this.options.registry.getAll(actionId).some((handler) => handler(event) !== false);
+  }
+
   clear(): void {
     this.prefix = undefined;
     this.prefixTarget = null;
